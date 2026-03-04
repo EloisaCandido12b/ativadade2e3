@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Itens</title>
+</head>
+<body>
+    <h1>Itens Cadastrados</h1>
+    <nav>
+        <a href="cadastro.html">Cadastrar Novo Item</a>
+    </nav>
+    <ul id="lista-itens"></ul>
+
+    <script>
+        async function buscarItens() {
+            const response = await fetch('http://localhost:3000/itens')
+            const itens = await response.json()
+            const lista = document.getElementById('lista-itens')
+            
+            lista.innerHTML = itens.map(item => `
+                <li style="margin-bottom: 10px; border: 1px solid #ccc; padding: 10px; list-style: none;">
+                    <strong>${item.nome}</strong> - ${item.categoria} (R$ ${item.preco})
+                    <button onclick="apagarItem(${item.id})">Apagar</button>
+                </li>
+            `).join('')
+        }
+
+        async function apagarItem(id) {
+            const confirmacao = confirm('Tem certeza que deseja apagar este item?')
+            if (!confirmacao) return
+
+            const response = await fetch(`http://localhost:3000/itens/${id}`, {
+                method: 'DELETE'
+            })
+
+            if (response.ok) {
+                alert('Informação apagada com sucesso!')
+                buscarItens()
+            } else {
+                alert('Erro ao apagar o item')
+            }
+        }
+
+        buscarItens()
+    </script>
+</body>
+</html>
